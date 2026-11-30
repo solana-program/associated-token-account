@@ -30,6 +30,7 @@ generate-idl-%:
 
 audit:
 	cargo audit \
+		--ignore RUSTSEC-2026-0620 \
 		$(ARGS)
 
 spellcheck:

@@ -360,3 +360,28 @@ fn create_fails_cpi_with_invalid_system_program_account(
         &[Check::err(ProgramError::NotEnoughAccountKeys)],
     );
 }
+
+#[test_case(spl_token_interface::id())]
+#[test_case(spl_token_2022_interface::id())]
+fn replacing_mint_with_raw_fixture_clears_dependent_state(token_program_id: Pubkey) {
+    let harness = AtaTestHarness::new(&token_program_id)
+        .with_wallet_and_mint(1_000_000, 6)
+        .with_ata();
+    let previous_mint = harness.mint.unwrap();
+    let previous_wallet = harness.wallet;
+    let previous_ata = harness.ata_address.unwrap();
+    assert!(harness.mint_authority.is_some());
+
+    let harness = harness.with_raw_mint(
+        token_program_id,
+        Rent::default().minimum_balance(Mint::LEN),
+        vec![0; Mint::LEN],
+    );
+
+    assert_ne!(harness.mint.unwrap(), previous_mint);
+    assert_eq!(harness.wallet, previous_wallet);
+    assert!(harness.mint_authority.is_none());
+    assert!(harness.ata_address.is_none());
+    // Replacing fixture references does not delete prior accounts from the store.
+    assert_eq!(harness.get_account(previous_ata).owner, token_program_id);
+}

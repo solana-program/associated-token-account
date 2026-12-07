@@ -1,7 +1,7 @@
 use {
     mollusk_svm::result::Check,
     solana_program_error::ProgramError,
-    spl_associated_token_account_mollusk_harness::AtaTestHarness,
+    spl_associated_token_account_mollusk_harness::{AtaTestHarness, CreateAtaInstructionType},
     spl_token_2022_interface::{
         extension::{
             BaseStateWithExtensions, ExtensionType, StateWithExtensionsOwned, transfer_fee,
@@ -20,8 +20,8 @@ fn test_associated_token_account_with_transfer_fees() {
     let mut harness = harness
         .with_mint_with_extensions(&[ExtensionType::TransferFeeConfig])
         .initialize_transfer_fee(transfer_fee_basis_points, maximum_fee)
-        .initialize_mint(0)
-        .with_ata();
+        .initialize_mint(0);
+    harness.create_ata(CreateAtaInstructionType::Create);
     let (sender_pubkey, mint, sender_ata, receiver_ata) = (
         harness.wallet.unwrap(),
         harness.mint.unwrap(),

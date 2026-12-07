@@ -224,7 +224,8 @@ impl AtaTestHarness {
     }
 
     /// Insert a raw mint account owned by the provided program and use it as the
-    /// harness mint without attempting any mint initialization.
+    /// harness mint without attempting any mint initialization. Invalidate the
+    /// previous mint authority and ATA references when changing the mint.
     pub fn with_raw_mint(mut self, owner: Pubkey, lamports: u64, data: Vec<u8>) -> Self {
         let mint = Pubkey::new_unique();
         self.ensure_account_exists_with_lamports(mint, lamports);
@@ -235,6 +236,8 @@ impl AtaTestHarness {
             mint_account.data = data;
         }
         self.mint = Some(mint);
+        self.mint_authority = None;
+        self.ata_address = None;
         self
     }
 

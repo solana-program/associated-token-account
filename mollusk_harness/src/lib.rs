@@ -12,7 +12,10 @@ use {
     solana_rent::Rent,
     solana_system_interface::program as system_program,
     spl_associated_token_account_interface::address::get_associated_token_address_with_program_id,
-    spl_token_2022_interface::{extension::ExtensionType, state::Account as Token2022Account},
+    spl_token_2022_interface::{
+        extension::{BaseStateWithExtensions, ExtensionType, StateWithExtensions},
+        state::{Account as Token2022Account, Mint as Token2022Mint},
+    },
     spl_token_interface::state::{Account as TokenAccount, AccountState, Mint},
     std::{collections::HashMap, path::PathBuf, vec::Vec},
 };
@@ -487,6 +490,22 @@ impl AtaTestHarness {
         self.with_wallet(wallet_lamports).with_mint(decimals)
     }
 
+    fn expected_ata_len(&self, mint: Pubkey) -> usize {
+        if self.token_program_id != spl_token_2022_interface::id() {
+            return TokenAccount::LEN;
+        }
+        let account = self.get_account(mint);
+        let state = StateWithExtensions::<Token2022Mint>::unpack(&account.data)
+            .expect("Failed to unpack Token-2022 mint fixture");
+        let mint_extensions = state.get_extension_types().expect("Invalid mint extensions");
+        let mut required = ExtensionType::get_required_init_account_extensions(&mint_extensions);
+        if !required.contains(&ExtensionType::ImmutableOwner) {
+            required.push(ExtensionType::ImmutableOwner);
+        }
+        ExtensionType::try_calculate_account_len::<Token2022Account>(&required)
+            .expect("Failed to calculate Token-2022 ATA length")
+    }
+
     /// Build and execute a create ATA instruction
     pub fn create_ata(&mut self, instruction_type: CreateAtaInstructionType) -> Pubkey {
         let wallet = self.wallet.expect("Wallet must be set");
@@ -504,17 +523,8 @@ impl AtaTestHarness {
             instruction_type,
         );
 
-        let expected_len = if self.token_program_id == spl_token_2022_interface::id() {
-            token_2022_immutable_owner_account_len()
-        } else {
-            TokenAccount::LEN
-        };
-
-        let expected_balance = if self.token_program_id == spl_token_2022_interface::id() {
-            token_2022_immutable_owner_rent_exempt_balance()
-        } else {
-            token_account_rent_exempt_balance()
-        };
+        let expected_len = self.expected_ata_len(mint);
+        let expected_balance = Rent::default().minimum_balance(expected_len);
 
         self.ctx.process_and_validate_instruction(
             &instruction,
@@ -647,17 +657,8 @@ impl AtaTestHarness {
         // Apply custom modification
         modify_instruction(&mut instruction);
 
-        let expected_len = if self.token_program_id == spl_token_2022_interface::id() {
-            token_2022_immutable_owner_account_len()
-        } else {
-            TokenAccount::LEN
-        };
-
-        let expected_balance = if self.token_program_id == spl_token_2022_interface::id() {
-            token_2022_immutable_owner_rent_exempt_balance()
-        } else {
-            token_account_rent_exempt_balance()
-        };
+        let expected_len = self.expected_ata_len(mint);
+        let expected_balance = Rent::default().minimum_balance(expected_len);
 
         self.ctx.process_and_validate_instruction(
             &instruction,

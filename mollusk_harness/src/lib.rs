@@ -10,8 +10,14 @@ use {
     solana_program_pack::Pack,
     solana_pubkey::Pubkey,
     solana_rent::Rent,
-    solana_system_interface::program as system_program,
-    spl_associated_token_account_interface::address::get_associated_token_address_with_program_id,
+    spl_associated_token_account_interface::{
+        address::get_associated_token_address_with_program_id,
+        instruction::{
+            CreateArgs, CreateMode as InterfaceCreateMode, create_associated_token_account,
+            create_associated_token_account_idempotent, create_associated_token_account_with_args,
+            recover_nested_with_signers,
+        },
+    },
     spl_token_2022_interface::{extension::ExtensionType, state::Account as Token2022Account},
     spl_token_interface::state::{Account as TokenAccount, AccountState, Mint},
     std::{collections::HashMap, path::PathBuf, vec::Vec},
@@ -714,32 +720,46 @@ pub fn build_create_ata_instruction(
     token_program: Pubkey,
     instruction_type: CreateAtaInstructionType,
 ) -> Instruction {
-    let mut accounts = vec![
-        AccountMeta::new(payer, true),
-        AccountMeta::new(ata_address, false),
-        AccountMeta::new_readonly(wallet, false),
-        AccountMeta::new_readonly(mint, false),
-        AccountMeta::new_readonly(system_program::id(), false),
-        AccountMeta::new_readonly(token_program, false),
-    ];
-    if matches!(
-        &instruction_type,
-        CreateAtaInstructionType::CreateWithArgs {
-            rent_sysvar: true,
-            ..
+    let mut instruction = match instruction_type {
+        CreateAtaInstructionType::Create => {
+            create_associated_token_account(&payer, &wallet, &mint, &token_program)
         }
-    ) {
-        accounts.push(AccountMeta::new_readonly(
-            solana_sdk_ids::sysvar::rent::id(),
-            false,
-        ));
-    }
+        CreateAtaInstructionType::CreateIdempotent => {
+            create_associated_token_account_idempotent(&payer, &wallet, &mint, &token_program)
+        }
+        CreateAtaInstructionType::CreateWithArgs {
+            mode,
+            bump,
+            account_len,
+            rent_sysvar,
+        } => {
+            let interface_mode = match mode {
+                CreateMode::Always => InterfaceCreateMode::Always,
+                CreateMode::Idempotent => InterfaceCreateMode::Idempotent,
+            };
+            let mut args = CreateArgs::new(interface_mode);
+            if let Some(len) = account_len {
+                args = args.with_account_len(len);
+            }
+            if !rent_sysvar {
+                args = args.without_rent_sysvar();
+            }
+            let mut instruction = create_associated_token_account_with_args(
+                &payer,
+                &wallet,
+                &mint,
+                &token_program,
+                args,
+            );
+            // Allow tests to specify no bump hint or an intentionally wrong bump hint
+            instruction.data[2] = bump.unwrap_or(0);
+            instruction
+        }
+    };
 
-    Instruction {
-        program_id: ata_program_id,
-        accounts,
-        data: encode_create_ata_instruction_data(&instruction_type),
-    }
+    instruction.program_id = ata_program_id;
+    instruction.accounts[1] = AccountMeta::new(ata_address, false);
+    instruction
 }
 
 pub fn build_recover_nested_instruction(
@@ -750,43 +770,14 @@ pub fn build_recover_nested_instruction(
     nested_token_program_id: &Pubkey,
     multisig_signers: &[&Pubkey],
 ) -> Instruction {
-    let owner_ata =
-        get_associated_token_address_with_program_id(wallet, owner_mint, owner_token_program_id);
-    let destination_ata =
-        get_associated_token_address_with_program_id(wallet, nested_mint, nested_token_program_id);
-    let nested_ata = get_associated_token_address_with_program_id(
-        &owner_ata,
+    recover_nested_with_signers(
+        wallet,
+        owner_mint,
         nested_mint,
+        owner_token_program_id,
         nested_token_program_id,
-    );
-
-    let mut accounts = vec![
-        AccountMeta::new(nested_ata, false),
-        AccountMeta::new_readonly(*nested_mint, false),
-        AccountMeta::new(destination_ata, false),
-        AccountMeta::new_readonly(owner_ata, false),
-        AccountMeta::new_readonly(*owner_mint, false),
-        AccountMeta::new(*wallet, multisig_signers.is_empty()),
-        AccountMeta::new_readonly(*owner_token_program_id, false),
-    ];
-
-    // The nested token program account is normally optional, but with
-    // multisig accounts, to have a stable order, the nested account is added
-    if owner_token_program_id != nested_token_program_id || !multisig_signers.is_empty() {
-        accounts.push(AccountMeta::new_readonly(*nested_token_program_id, false));
-    }
-
-    accounts.extend(
-        multisig_signers
-            .iter()
-            .map(|s| AccountMeta::new_readonly(**s, true)),
-    );
-
-    Instruction {
-        program_id: spl_associated_token_account_interface::program::id(),
-        accounts,
-        data: wincode::serialize(&AssociatedTokenAccountInstruction::RecoverNested).unwrap(),
-    }
+        multisig_signers,
+    )
 }
 
 pub struct AccountBuilder;

@@ -55,6 +55,10 @@ pub fn process_instruction(
         AssociatedTokenAccountInstruction::RecoverNested => {
             process_recover_nested(program_id, accounts)
         }
+        // Only supported by p-ATA
+        AssociatedTokenAccountInstruction::CreateWithArgs { .. } => {
+            Err(ProgramError::InvalidInstructionData)
+        }
     }
 }
 

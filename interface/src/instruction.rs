@@ -53,17 +53,28 @@ pub enum AssociatedTokenAccountInstruction {
     /// created unintentionally, so this instruction should only be used to
     /// recover from errors.
     ///
+    ///   * Single owner
     ///   0. `[writeable]` Nested associated token account, must be owned by `3`
     ///   1. `[]` Token mint for the nested associated token account
     ///   2. `[writeable]` Wallet's associated token account
     ///   3. `[]` Owner associated token account address, must be owned by `5`
     ///   4. `[]` Token mint for the owner associated token account
     ///   5. `[writeable, signer]` Wallet address for the owner associated token
-    ///      account (non-signer when multisig)
+    ///      account
     ///   6. `[]` Token program for the owner mint
-    ///   7. `[]` Optional token program for the nested mint, if different from `6` or when using a
-    ///      multisig wallet
-    ///   8. `..+M` `[signer]` Optional M multisig signer accounts
+    ///   7. `[]` Optional token program for the nested mint, if different from `6`
+    ///
+    ///   * Multisignature owner
+    ///   0. `[writeable]` Nested associated token account, must be owned by `3`
+    ///   1. `[]` Token mint for the nested associated token account
+    ///   2. `[writeable]` Wallet's associated token account
+    ///   3. `[]` Owner associated token account address, must be owned by `5`
+    ///   4. `[]` Token mint for the owner associated token account
+    ///   5. `[writeable]` Multisignature wallet address for the owner associated
+    ///      token account
+    ///   6. `[]` Token program for the owner mint
+    ///   7. `[]` Token program for the nested mint
+    ///   8. ..`8+M` `[signer]` M signer accounts
     RecoverNested,
     /// Creates an associated token account for the given wallet address and token mint, with
     /// configurable creation mode and optional compute-saving hints.

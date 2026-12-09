@@ -29,7 +29,7 @@ solana-rent = "4.3.0"
 solana-sdk-ids = "3.1.0"
 solana-system-interface = "3.2.0"
 solana-zero-copy = "1.2.0"
-spl-associated-token-account-interface = { version = "2.0.0", path = "interface" }
+spl-associated-token-account-interface = { version = "3.0.0", path = "interface" }
 spl-associated-token-account-mollusk-harness = { version = "1.0.0", path = "mollusk_harness" }
 spl-token-2022-interface = "4.0.0"
 spl-token-interface = "3.0.0"

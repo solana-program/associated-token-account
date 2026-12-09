@@ -257,14 +257,15 @@ pub fn create_associated_token_account_with_args(
 /// Creates a `RecoverNested` instruction.
 ///
 /// For mints under different token programs, use [`recover_nested_with_token_programs`].
-/// For a multisig wallet, use [`recover_nested_with_signers`].
+/// For a multisig wallet, use [`recover_nested_with_signers`] or
+/// [`recover_nested_with_token_programs_and_signers`].
 pub fn recover_nested(
     wallet_address: &Pubkey,
     owner_token_mint_address: &Pubkey,
     nested_token_mint_address: &Pubkey,
     token_program_id: &Pubkey,
 ) -> Instruction {
-    recover_nested_with_signers(
+    recover_nested_with_token_programs_and_signers(
         wallet_address,
         owner_token_mint_address,
         nested_token_mint_address,
@@ -277,7 +278,8 @@ pub fn recover_nested(
 /// Creates a `RecoverNested` instruction for mints under different token programs.
 ///
 /// When both token program IDs are equal, this produces the same instruction as
-/// [`recover_nested`]. For a multisig wallet, use [`recover_nested_with_signers`].
+/// [`recover_nested`]. For a multisig wallet, use
+/// [`recover_nested_with_token_programs_and_signers`].
 pub fn recover_nested_with_token_programs(
     wallet_address: &Pubkey,
     owner_token_mint_address: &Pubkey,
@@ -285,7 +287,7 @@ pub fn recover_nested_with_token_programs(
     owner_token_program_id: &Pubkey,
     nested_token_program_id: &Pubkey,
 ) -> Instruction {
-    recover_nested_with_signers(
+    recover_nested_with_token_programs_and_signers(
         wallet_address,
         owner_token_mint_address,
         nested_token_mint_address,
@@ -295,12 +297,35 @@ pub fn recover_nested_with_token_programs(
     )
 }
 
+/// Creates a `RecoverNested` instruction supporting a multisig wallet.
+///
+/// With an empty `signer_pubkeys`, the wallet signs and this produces the same instruction as
+/// [`recover_nested`]. Otherwise the wallet is a multisig, and `signer_pubkeys` are the signers
+/// that authorize it. For mints under different token programs, use
+/// [`recover_nested_with_token_programs_and_signers`].
+pub fn recover_nested_with_signers(
+    wallet_address: &Pubkey,
+    owner_token_mint_address: &Pubkey,
+    nested_token_mint_address: &Pubkey,
+    token_program_id: &Pubkey,
+    signer_pubkeys: &[&Pubkey],
+) -> Instruction {
+    recover_nested_with_token_programs_and_signers(
+        wallet_address,
+        owner_token_mint_address,
+        nested_token_mint_address,
+        token_program_id,
+        token_program_id,
+        signer_pubkeys,
+    )
+}
+
 /// Creates a `RecoverNested` instruction supporting mixed token programs and multisig wallets.
 ///
 /// With an empty `signer_pubkeys`, the wallet signs. Otherwise the wallet is a multisig, and
 /// `signer_pubkeys` are the signers that authorize it. With the same token program and no signers,
 /// this produces the same instruction as [`recover_nested`].
-pub fn recover_nested_with_signers(
+pub fn recover_nested_with_token_programs_and_signers(
     wallet_address: &Pubkey,
     owner_token_mint_address: &Pubkey,
     nested_token_mint_address: &Pubkey,

@@ -15,7 +15,7 @@ use {
         instruction::{
             CreateArgs, CreateMode as InterfaceCreateMode, create_associated_token_account,
             create_associated_token_account_idempotent, create_associated_token_account_with_args,
-            recover_nested_with_signers,
+            recover_nested_with_token_programs_and_signers,
         },
     },
     spl_token_2022_interface::{extension::ExtensionType, state::Account as Token2022Account},
@@ -770,7 +770,7 @@ pub fn build_recover_nested_instruction(
     nested_token_program_id: &Pubkey,
     multisig_signers: &[&Pubkey],
 ) -> Instruction {
-    recover_nested_with_signers(
+    recover_nested_with_token_programs_and_signers(
         wallet,
         owner_mint,
         nested_mint,

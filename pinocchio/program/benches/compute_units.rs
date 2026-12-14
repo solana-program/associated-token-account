@@ -208,7 +208,7 @@ fn main() {
     let payer_account = Account::new(10_000_000_000, 0, &system_program::id());
 
     let system_account = mollusk_svm::program::keyed_account_for_system_program();
-    let rent_sysvar = mollusk.sysvars.keyed_account_for_rent_sysvar();
+    let rent_sysvar = mollusk.sysvars().keyed_account_for_rent_sysvar();
     let spl_token_account = token::keyed_account();
     let t22_account = token2022::keyed_account();
 

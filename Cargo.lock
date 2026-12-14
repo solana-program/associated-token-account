@@ -1530,9 +1530,9 @@ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 
 [[package]]
 name = "mollusk-svm"
-version = "0.17.1"
+version = "0.18.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "623ecfadea9d9ad16fc402c28b1c11eb4e6c3b34fae25b3581262f2521671285"
+checksum = "7a840f394f0cbfcb43830bae94eeb6fc261c3b194520f47657a888ac1f767eec"
 dependencies = [
  "bincode",
  "mollusk-svm-error",
@@ -1570,13 +1570,14 @@ dependencies = [
  "solana-transaction-context",
  "solana-transaction-error",
  "solana-transaction-status-client-types",
+ "wincode",
 ]
 
 [[package]]
 name = "mollusk-svm-bencher"
-version = "0.17.1"
+version = "0.18.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3517239a968b38564c7f48e02efe97dda580b5812ebde3631497ce5f0fea5004"
+checksum = "f381393a5273d5c3923e5461df46888063673cd1e50a07b337045db7caa9ab6a"
 dependencies = [
  "chrono",
  "mollusk-svm",
@@ -1589,9 +1590,9 @@ dependencies = [
 
 [[package]]
 name = "mollusk-svm-error"
-version = "0.17.1"
+version = "0.18.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6975ae4c045faf02976d8cca28d1d07ae2aa6125589621d38ef61398054d82af"
+checksum = "125ecdf12cad2682fe328f4088b389a174fe4ccd671715c9943aea0598e3db73"
 dependencies = [
  "solana-pubkey 4.4.0",
  "thiserror 2.0.20",
@@ -1599,9 +1600,9 @@ dependencies = [
 
 [[package]]
 name = "mollusk-svm-programs-token"
-version = "0.17.1"
+version = "0.18.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "784e7cf669b80850a1c247dff340d1b28d7ef828a9f37c0abdd84eb1914d07cf"
+checksum = "ad7130276b4887db3da31192af051cd347d8335f16464e02cebb3fad73627801"
 dependencies = [
  "mollusk-svm",
  "mollusk-svm-programs-token-2022",
@@ -1615,9 +1616,9 @@ dependencies = [
 
 [[package]]
 name = "mollusk-svm-programs-token-2022"
-version = "0.17.1"
+version = "0.18.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2a7d20d65b846f8d0861404d38ce1076ce41fa50ea35c47cd13abe931efca09f"
+checksum = "8c5d6244c76692b06cb98090795bc4db8a9ec306ede3aa7ade6978918f16bda3"
 dependencies = [
  "mollusk-svm",
  "solana-account",
@@ -1629,9 +1630,9 @@ dependencies = [
 
 [[package]]
 name = "mollusk-svm-result"
-version = "0.17.1"
+version = "0.18.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bb3f7324d4afbbca47f0663b91493b989bdde17b1a3c0170c560491e9d1bcace"
+checksum = "52e6229576ea7b766928fe62ab495404e79017b28278e6ca4a287e13d9544587"
 dependencies = [
  "solana-account",
  "solana-instruction-error 3.1.0",
@@ -2587,6 +2588,7 @@ dependencies = [
  "solana-sdk-ids",
  "solana-sdk-macro",
  "solana-sysvar-id",
+ "wincode",
 ]
 
 [[package]]
@@ -2658,6 +2660,7 @@ dependencies = [
  "solana-sdk-ids",
  "solana-sdk-macro",
  "solana-sysvar-id",
+ "wincode",
 ]
 
 [[package]]
@@ -2852,6 +2855,7 @@ dependencies = [
  "solana-sdk-ids",
  "solana-sdk-macro",
  "solana-sysvar-id",
+ "wincode",
 ]
 
 [[package]]
@@ -3137,6 +3141,7 @@ dependencies = [
  "solana-sdk-ids",
  "solana-sdk-macro",
  "solana-sysvar-id",
+ "wincode",
 ]
 
 [[package]]
@@ -3311,6 +3316,7 @@ dependencies = [
  "solana-get-sysvar",
  "solana-sdk-ids",
  "solana-sysvar-id",
+ "wincode",
 ]
 
 [[package]]
@@ -3578,6 +3584,7 @@ dependencies = [
  "solana-slot-history",
  "solana-stake-history",
  "solana-sysvar-id",
+ "wincode",
 ]
 
 [[package]]
@@ -4316,6 +4323,7 @@ version = "0.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "bfc6339f1ba427bf7ad7c42403b28e524832ba2ddb5eef1bb2cc3b85db6b7b75"
 dependencies = [
+ "bv",
  "pastey",
  "proc-macro2",
  "quote",

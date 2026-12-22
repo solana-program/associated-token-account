@@ -12,7 +12,7 @@ mollusk-svm-result = "0.18.1"
 pinocchio = { version = "0.12", default-features = false }
 pinocchio-associated-token-account-interface = { path = "pinocchio/interface" }
 pinocchio-system = "0.7.0"
-pinocchio-token = "0.8.0"
+pinocchio-token = "0.9.0"
 pinocchio-token-2022 = "0.5.0"
 solana-account = "5.0.0"
 solana-address = "2.9.0"

@@ -1856,7 +1856,7 @@ dependencies = [
  "pinocchio 0.12.0",
  "pinocchio-associated-token-account-interface",
  "pinocchio-system",
- "pinocchio-token",
+ "pinocchio-token 0.9.0",
  "pinocchio-token-2022",
  "solana-account",
  "solana-address 2.9.0",
@@ -1899,12 +1899,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "pinocchio-token"
+version = "0.9.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8bd2c9ec7dec1b4f519c87fdcac921635b6a6ff163c525ee53d1e796ad422df5"
+dependencies = [
+ "solana-account-view 3.0.0",
+ "solana-address 2.9.0",
+ "solana-instruction-view 3.0.0",
+ "solana-program-error",
+]
+
+[[package]]
 name = "pinocchio-token-2022"
 version = "0.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "83593465ade5caf35f6bcc3fc73d9df3fbef597ccc22b26b43a750171cf6d0a1"
 dependencies = [
- "pinocchio-token",
+ "pinocchio-token 0.8.0",
  "solana-account-view 3.0.0",
  "solana-address 2.9.0",
  "solana-instruction-view 3.0.0",
